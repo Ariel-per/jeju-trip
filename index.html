@@ -298,6 +298,15 @@ details.detail summary{cursor:pointer;color:var(--ink-soft);font-size:.85rem;mar
 .dhead small{color:var(--ink-soft)}
 .dgrp .elist{margin-top:0}
 .dgrp .elist li:first-child{border-top:0}
+/* 雙時鐘 */
+.clocks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 0}
+#days .clocks{margin:0 0 14px}
+.clk{border:var(--line);border-radius:var(--r-md);background:#fff;padding:6px 12px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.clk.kr{background:#E3F0F6}
+.clk .flag{font-size:.78rem;color:var(--ink-soft)}
+.clk b{font-weight:normal;font-size:1.4rem;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.clk small{font-size:.72rem;color:var(--ink-soft);width:100%;margin-top:-4px}
+.clk-note{text-align:center;font-size:.75rem;color:var(--ink-soft);margin:6px 0 0}
 /* prep */
 .check{list-style:none;margin:0;padding:0}
 .check li+li{margin-top:10px}
@@ -427,6 +436,11 @@ details.detail summary{cursor:pointer;color:var(--ink-soft);font-size:.85rem;mar
   <h1 class="title">濟州島 6 天 5 夜</h1>
   <p class="dates">2026・12/10（四）– 12/15（二）</p>
   <p class="count" id="count">出發倒數 <b id="countNum">–</b> 天</p>
+  <div class="clocks" aria-live="off">
+    <div class="clk"><span class="flag">台灣</span><b data-clk="Asia/Taipei">--:--</b><small data-cld="Asia/Taipei"></small></div>
+    <div class="clk kr"><span class="flag">韓國</span><b data-clk="Asia/Seoul">--:--</b><small data-cld="Asia/Seoul"></small></div>
+  </div>
+  <p class="clk-note">韓國比台灣快 1 小時・行程上的時間都是韓國時間</p>
 
   <section id="flight">
     <h2><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3"/><path d="M8 16l14-6-4 12-3-4z" fill="#fff" stroke="#3E3A39" stroke-width="2.5" stroke-linejoin="round"/></svg>航班</h2>
@@ -470,6 +484,10 @@ details.detail summary{cursor:pointer;color:var(--ink-soft);font-size:.85rem;mar
 
   <section id="days">
     <h2><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="5" width="24" height="22" rx="5" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/><path d="M3 12h24M10 3v5M20 3v5" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/></svg>每日行程</h2>
+    <div class="clocks" aria-live="off">
+      <div class="clk"><span class="flag">台灣</span><b data-clk="Asia/Taipei">--:--</b><small data-cld="Asia/Taipei"></small></div>
+      <div class="clk kr"><span class="flag">韓國</span><b data-clk="Asia/Seoul">--:--</b><small data-cld="Asia/Seoul"></small></div>
+    </div>
     <div class="rail" id="rail" role="tablist" aria-label="選擇日期"></div>
     <div id="dayView"></div>
   </section>
@@ -629,10 +647,11 @@ const doneKey = (i, s) => `done:${i}|${s.name}`;
 Object.keys(saved).forEach(k => { const m = /^done:(\d+)\|[^|]*\|(.+)$/.exec(k); if (m) { const nk = `done:${m[1]}|${m[2]}`; if (saved[nk] === undefined) saved[nk] = saved[k]; delete saved[k]; } });
 const toMin = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; };
 function nowInfo(){
-  const n = new Date();
-  const di = Math.floor((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - START) / 86400000);
+  // 一律用韓國時間判斷（行程表上的時間都是韓國時間），手機時區沒切換也不會差一小時
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {timeZone: "Asia/Seoul", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23"}).formatToParts(new Date()).map(x => [x.type, x.value]));
+  const di = Math.round((new Date(+p.year, +p.month - 1, +p.day) - START) / 86400000);
   if (di < 0 || di >= days.length) return null;
-  const mins = n.getHours() * 60 + n.getMinutes();
+  const mins = (+p.hour % 24) * 60 + +p.minute;
   let k = -1;
   days[di].stops.forEach((s, j) => { const t = toMin(s.arr); if (t !== null && t <= mins) k = j; });
   return {day: di, stop: k};
@@ -1204,6 +1223,23 @@ function renderSplit(){
 window.__moneyReady = true;
 renderMoney();
 sync();
+
+// 台灣／韓國時間
+(() => {
+  const W = ["日","一","二","三","四","五","六"];
+  const tick = () => {
+    const now = new Date();
+    document.querySelectorAll("[data-clk]").forEach(el => {
+      el.textContent = new Intl.DateTimeFormat("zh-TW", {timeZone: el.dataset.clk, hour: "2-digit", minute: "2-digit", hour12: false}).format(now);
+    });
+    document.querySelectorAll("[data-cld]").forEach(el => {
+      const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {timeZone: el.dataset.cld, month: "numeric", day: "numeric", weekday: "short"}).formatToParts(now).map(x => [x.type, x.value]));
+      const wd = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[p.weekday];
+      el.textContent = `${p.month}/${p.day}（${W[wd]}）`;
+    });
+  };
+  tick(); setInterval(tick, 20000);
+})();
 
 // 選單高亮
 const tabs = [...document.querySelectorAll(".tabs a")];
