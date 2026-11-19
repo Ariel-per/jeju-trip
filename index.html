@@ -26,11 +26,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 /* nav */
 .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:var(--line)}
-.nav-in{max-width:480px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;justify-content:space-between}
-.nav-logo{width:36px;height:36px}
-.tabs{display:flex;gap:2px}
-.tabs a{color:var(--ink);text-decoration:none;padding:4px 9px;border-radius:var(--r-sm);border:3px solid transparent}
+.nav-in{max-width:480px;margin:0 auto;padding:10px 12px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{width:32px;height:32px;flex:none}
+.tabs{display:flex;gap:0}
+.tabs a{color:var(--ink);text-decoration:none;white-space:nowrap;padding:4px 7px;border-radius:var(--r-sm);border:3px solid transparent}
 .tabs a.on{background:var(--coral);border-color:var(--ink)}
+.tabs a.calc{background:var(--yellow);border-color:var(--ink);margin-left:4px}
+@media (max-width:360px){.tabs a{padding:4px 5px;font-size:.92rem}}
 a:focus-visible,button:focus-visible,label:focus-within{outline:3px dashed var(--ink);outline-offset:3px}
 
 /* hero */
@@ -382,6 +384,7 @@ details.detail summary{cursor:pointer;color:var(--ink-soft);font-size:.85rem;mar
       <a href="#prep" data-sec="prep">準備</a>
       <a href="#shop" data-sec="shop">購物</a>
       <a href="#money" data-sec="money">記帳</a>
+      <a href="krw.html" class="calc">計算機</a>
     </div>
   </div>
 </nav>

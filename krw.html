@@ -40,6 +40,8 @@ body{margin:0;background:var(--paper);color:var(--ink);
 .rate{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.88rem;color:var(--soft)}
 .rate button{font:inherit;color:var(--ink);background:var(--card);border:2.5px solid var(--ink);border-radius:999px;padding:3px 12px;cursor:pointer}
 .rate b{color:var(--ink);font-weight:normal}
+.rate .back{color:var(--ink);text-decoration:none;border:2.5px solid var(--ink);border-radius:999px;padding:3px 10px;background:var(--card);flex:none}
+#rateTxt{flex:1;text-align:center;font-size:.82rem}
 
 /* 顯示區 */
 .screen{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:8px 2px 12px;min-height:0}
@@ -101,6 +103,7 @@ td:last-child{text-align:right}
 <body>
 <div class="app">
   <div class="rate">
+    <a class="back" href="./" aria-label="回到行程網站">← 行程</a>
     <span id="rateTxt">1 台幣 ＝ <b>–</b> 韓元</span>
     <button id="openSet" aria-label="設定匯率">匯率設定</button>
   </div>
